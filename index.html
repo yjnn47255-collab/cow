@@ -49,7 +49,6 @@
       flex-direction: column;
     }
 
-    /* 頂部資訊列 */
     .header {
       background: var(--paper-bg);
       padding: 12px 16px;
@@ -98,7 +97,6 @@
       color: #1e5631;
     }
 
-    /* 畫布場景 */
     .scene-wrapper {
       position: relative;
       width: 100%;
@@ -135,7 +133,6 @@
       opacity: 1;
     }
 
-    /* 薪資預覽條 */
     .wage-banner {
       background: #efe7d8;
       padding: 6px 16px;
@@ -152,7 +149,6 @@
       color: #2d6a4f;
     }
 
-    /* 狀態條區塊 */
     .stats-panel {
       padding: 12px 16px 8px;
       display: grid;
@@ -190,7 +186,6 @@
       transition: width 0.25s ease, background-color 0.25s ease;
     }
 
-    /* 按鈕操作區 */
     .actions {
       padding: 10px 16px 14px;
       display: grid;
@@ -229,7 +224,6 @@
     .btn-pet { background: var(--ochre); }
     .btn-clean { background: var(--plum); }
 
-    /* 底部工具列 */
     .footer {
       padding: 8px 16px 12px;
       display: flex;
@@ -263,7 +257,6 @@
       background: #d7cbb8;
     }
 
-    /* 結束 / 開始覆蓋層 */
     .overlay {
       position: absolute;
       inset: 0;
@@ -340,8 +333,8 @@
     </div>
 
     <div class="wage-banner">
-      <span id="careQualityText">目前照顧品質：良好 (85%)</span>
-      <span>預計今日日薪：<strong id="dailyWageText">NZD $32</strong></span>
+      <span id="careQualityText">目前照顧品質：極佳 (85%)</span>
+      <span>預計今日日薪：<strong id="dailyWageText">NZD $37</strong></span>
     </div>
 
     <div class="stats-panel">
@@ -387,7 +380,6 @@
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
 
-      // 若使用者將上方生成的圖片存為 bg.png 放在同一個 GitHub 資料夾，會自動載入使用
       const bgImg = new Image();
       let bgLoaded = false;
       bgImg.onload = function () { bgLoaded = true; };
@@ -423,13 +415,12 @@
         sceneWrapper: document.getElementById("sceneWrapper")
       };
 
-      // 遊戲狀態
       const state = {
         running: false,
         paused: false,
         soundOn: true,
         day: 1,
-        timeOfDay: 0, // 0 ~ 1 循環（一天 30 秒）
+        timeOfDay: 0,
         money: 0,
         score: 0,
         hunger: 85,
@@ -447,7 +438,6 @@
         toastTimer: null
       };
 
-      // Web Audio 簡單音效
       let audioCtx = null;
       function playTone(freq, duration, type = "sine") {
         if (!state.soundOn) return;
@@ -469,7 +459,7 @@
           osc.start();
           osc.stop(audioCtx.currentTime + duration);
         } catch (err) {
-          // 忽略瀏覽器音效限制
+          // 忽略音效錯誤
         }
       }
 
@@ -483,8 +473,8 @@
       function spawnParticles(emoji, count = 6) {
         for (let i = 0; i < count; i++) {
           state.particles.push({
-            x: 384 + (Math.random() - 0.5) * 160,
-            y: 255 + (Math.random() - 0.5) * 45,
+            x: 390 + (Math.random() - 0.5) * 150,
+            y: 250 + (Math.random() - 0.5) * 45,
             vx: (Math.random() - 0.5) * 48,
             vy: -42 - Math.random() * 48,
             life: 1.0,
@@ -501,11 +491,10 @@
         return (state.hunger + state.thirst + state.happy + state.clean) / 4;
       }
 
-      // 根據照顧品質計算日薪（照顧得愈好薪水愈高）
       function calculateWage(avgQuality) {
         const base = 18;
         const bonus = Math.round((avgQuality / 100) * 22);
-        return base + bonus; // 最低 $18，最高 $40/天
+        return base + bonus;
       }
 
       function getQualityLabel(avg) {
@@ -574,7 +563,7 @@
           state.score += 14;
           spawnParticles("❤️", 6);
           playTone(659, 0.15, "triangle");
-          showToast("紐紐開心地搖尾巴，信任度提升！");
+          showToast("小牛開心地搖尾巴，信任度提升！");
         } else if (type === "clean") {
           state.clean = clamp(state.clean + 25, 0, 100);
           state.happy = clamp(state.happy + 5, 0, 100);
@@ -588,7 +577,6 @@
         updateUI();
       }
 
-      // 手繪水彩風格背景（坎特伯雷平原、南阿爾卑斯山、木造牛舍、掛式餵奶桶）
       function drawWatercolorBackground() {
         const w = canvas.width;
         const h = canvas.height;
@@ -598,7 +586,6 @@
           return;
         }
 
-        // 柔和奶油紙天空
         const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
         sky.addColorStop(0, "#f9f1df");
         sky.addColorStop(0.55, "#efe6cf");
@@ -606,7 +593,6 @@
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, w, h);
 
-        // 遠景南阿爾卑斯山（冰川藍灰 + 白雪）
         ctx.fillStyle = "#8cb5be";
         ctx.strokeStyle = "#6a5c4f";
         ctx.lineWidth = 1.4;
@@ -624,7 +610,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // 山頂雪蓋
         ctx.fillStyle = "#fbf9f2";
         const peaks = [
           [130, 118, 92, 160, 168, 152],
@@ -641,13 +626,11 @@
           ctx.fill();
         }
 
-        // 冰川土耳其藍湖面遠景
         ctx.fillStyle = "#6fb3b8";
         ctx.beginPath();
         ctx.ellipse(590, 214, 110, 10, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 防風林樹木（鼠尾草綠）
         ctx.fillStyle = "#7a9a7d";
         ctx.strokeStyle = "#5b4e42";
         for (let x = 20; x < 310; x += 48) {
@@ -657,20 +640,17 @@
           ctx.stroke();
         }
 
-        // 坎特伯雷平原暖赭色與鼠尾草綠草地
         ctx.fillStyle = "#c9b382";
         ctx.fillRect(0, 228, w, 90);
         ctx.fillStyle = "#a3b88c";
         ctx.fillRect(0, 248, w, 60);
 
-        // 開放式木造牛舍（Calf-rearing barn）
         ctx.fillStyle = "#b58d5d";
         ctx.strokeStyle = "#5c4738";
         ctx.lineWidth = 2;
         ctx.fillRect(90, 195, 588, 130);
         ctx.strokeRect(90, 195, 588, 130);
 
-        // 屋頂
         ctx.fillStyle = "#7d6854";
         ctx.beginPath();
         ctx.moveTo(65, 198);
@@ -681,11 +661,9 @@
         ctx.fill();
         ctx.stroke();
 
-        // 牛舍內金色乾草鋪墊
         ctx.fillStyle = "#e8c468";
         ctx.fillRect(102, 286, 564, 34);
 
-        // 一排掛式牛奶餵奶桶（沿著木欄）
         ctx.fillStyle = "#916b43";
         ctx.fillRect(102, 260, 564, 8);
         ctx.fillStyle = "#f4f1ea";
@@ -694,7 +672,6 @@
           ctx.strokeRect(x, 232, 18, 28);
         }
 
-        // 前景可步行小徑
         ctx.fillStyle = "#d9c7a3";
         ctx.fillRect(0, 325, w, h - 325);
         ctx.strokeStyle = "#8a755f";
@@ -704,121 +681,245 @@
         ctx.stroke();
       }
 
-      // 繪製小牛（手繪墨線風格）
-      function drawCalf(nowSec) {
-        const cx = 384;
-        const cy = 326 + state.bounceOffset;
+      // 繪製一隻更有真實小牛比例與可愛神情的乳牛小牛（側前四分之三視角）
+      function drawRealisticCuteCalf(nowSec) {
+        const cx = 396;
+        const cy = 328 + state.bounceOffset;
+        const breath = Math.sin(nowSec * 2.4) * 1.4;
+        const eagerLean = (state.hunger < 55 || state.thirst < 55) ? -0.05 : 0;
 
         ctx.save();
         ctx.translate(cx, cy);
+        ctx.rotate(eagerLean);
 
-        // 陰影
-        ctx.fillStyle = "rgba(62, 51, 42, 0.2)";
+        // 柔和地面陰影
+        ctx.fillStyle = "rgba(62, 51, 42, 0.18)";
         ctx.beginPath();
-        ctx.ellipse(0, 52 - state.bounceOffset * 0.35, 68, 12, 0, 0, Math.PI * 2);
+        ctx.ellipse(2, 56 - state.bounceOffset * 0.35, 76, 12, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 尾巴
-        const wag = Math.sin(nowSec * (state.happy > 50 ? 6 : 2)) * 0.22;
+        const ink = "#4a382b";
+        const cream = "#faf5ea";
+        const brown = "#7c583c";
+        const darkBrown = "#593d28";
+
+        // 尾巴（細長帶尾毛束）
+        const wag = Math.sin(nowSec * (state.happy > 50 ? 6.5 : 2.2)) * 0.24;
         ctx.save();
-        ctx.translate(54, -10);
+        ctx.translate(64, -18 + breath * 0.5);
         ctx.rotate(wag);
-        ctx.strokeStyle = "#5c4738";
-        ctx.lineWidth = 5;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 4.2;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(20, 16, 15, 36);
+        ctx.quadraticCurveTo(22, 12, 18, 38);
+        ctx.stroke();
+        // 尾毛束
+        ctx.fillStyle = darkBrown;
+        ctx.beginPath();
+        ctx.ellipse(18, 41, 6.5, 10, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.6;
         ctx.stroke();
         ctx.restore();
 
-        // 四肢
-        ctx.strokeStyle = "#5c4738";
-        ctx.lineWidth = 2;
-        ctx.fillStyle = "#fbf7ee";
-        const legXs = [-40, -18, 16, 38];
-        for (const lx of legXs) {
-          ctx.fillRect(lx, 10, 15, 38);
-          ctx.strokeRect(lx, 10, 15, 38);
-          ctx.fillStyle = "#5c4738";
-          ctx.fillRect(lx - 1, 43, 17, 7);
-          ctx.fillStyle = "#fbf7ee";
+        // 輔助函式：畫較自然的小牛腿部與蹄
+        function drawLeg(x, topY, height, isBackLeg, tint) {
+          ctx.save();
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 2;
+          ctx.fillStyle = tint;
+
+          // 大腿/前臂微收窄至膝/飛節再往下延伸
+          ctx.beginPath();
+          ctx.moveTo(x - 7.5, topY);
+          ctx.lineTo(x + 8.5, topY);
+          ctx.lineTo(x + 5.5, topY + height * 0.55);
+          ctx.lineTo(x + 4.5, topY + height);
+          ctx.lineTo(x - 4.5, topY + height);
+          ctx.lineTo(x - 5.5, topY + height * 0.55);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 小牛蹄
+          ctx.fillStyle = "#3e3026";
+          ctx.beginPath();
+          ctx.roundRect(x - 5.5, topY + height - 6, 12, 7, 2.5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
         }
 
-        // 身體
-        ctx.fillStyle = "#fbf7ee";
-        ctx.beginPath();
-        ctx.ellipse(0, -2, 60, 39, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        // 後排腿（略暗營造立體感）
+        drawLeg(-30, 8, 44, true, "#e8dfd0");
+        drawLeg(32, 8, 44, true, "#e8dfd0");
 
-        // 棕褐色斑點
-        ctx.fillStyle = "#8c6b4f";
+        // 前排腿
+        drawLeg(-44, 12, 44, false, cream);
+        drawLeg(18, 12, 44, false, cream);
+
+        // 軀幹（前胸飽滿、背線微拱、臀部圓潤）
+        ctx.save();
+        ctx.fillStyle = cream;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.ellipse(-18, -14, 20, 14, -0.3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(24, 3, 16, 12, 0.2, 0, Math.PI * 2);
+        ctx.moveTo(-58, -14 + breath);
+        ctx.bezierCurveTo(-55, -36 + breath, -12, -38 + breath, 28, -33 + breath);
+        ctx.bezierCurveTo(58, -29 + breath, 68, -12 + breath, 62, 8 + breath);
+        ctx.bezierCurveTo(56, 22 + breath, 22, 24 + breath, -18, 23 + breath);
+        ctx.bezierCurveTo(-46, 22 + breath, -62, 8 + breath, -58, -14 + breath);
+        ctx.closePath();
         ctx.fill();
 
-        // 清潔度低時顯示草屑泥斑
+        // 裁切軀幹內部畫自然乳牛斑塊
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = brown;
+        ctx.beginPath();
+        ctx.ellipse(-26, -18 + breath, 24, 16, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = darkBrown;
+        ctx.beginPath();
+        ctx.ellipse(26, -12 + breath, 28, 18, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = brown;
+        ctx.beginPath();
+        ctx.ellipse(46, 6 + breath, 15, 11, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 清潔度較低時的草屑/泥點
         if (state.clean < 55) {
-          ctx.fillStyle = "rgba(130, 95, 55, 0.55)";
+          ctx.fillStyle = "rgba(138, 102, 58, 0.55)";
           ctx.beginPath();
-          ctx.ellipse(6, 18, 12, 7, 0.2, 0, Math.PI * 2);
-          ctx.ellipse(-30, 10, 8, 5, -0.2, 0, Math.PI * 2);
+          ctx.ellipse(4, 16 + breath, 13, 6.5, 0.1, 0, Math.PI * 2);
+          ctx.ellipse(-34, 12 + breath, 9, 5, -0.15, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
 
-        // 頭部
-        const headBob = Math.sin(nowSec * 2.3) * 2.2;
+        // 軀幹外框線
+        ctx.stroke();
+        ctx.restore();
+
+        // 頸部連接與頭部（微微前傾、可愛好奇）
+        const headBob = Math.sin(nowSec * 2.4) * 2.2;
         ctx.save();
-        ctx.translate(-50, -34 + headBob);
+        ctx.translate(-54, -26 + headBob);
+        ctx.rotate(-0.14);
 
-        // 耳朵
-        ctx.fillStyle = "#8c6b4f";
+        // 頸部
+        ctx.fillStyle = cream;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.1;
         ctx.beginPath();
-        ctx.ellipse(-25, -10, 15, 8, -0.35, 0, Math.PI * 2);
-        ctx.ellipse(25, -10, 15, 8, 0.35, 0, Math.PI * 2);
+        ctx.moveTo(-6, 18);
+        ctx.lineTo(-10, -10);
+        ctx.lineTo(18, -10);
+        ctx.lineTo(14, 20);
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // 臉
-        ctx.fillStyle = "#fbf7ee";
+        // 兩側小牛耳（自然下垂微翹）
+        ctx.fillStyle = brown;
         ctx.beginPath();
-        ctx.ellipse(0, 0, 30, 26, 0, 0, Math.PI * 2);
+        ctx.ellipse(-26, -11, 15, 7.5, -0.42, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // 眼睛
+        ctx.fillStyle = cream;
+        ctx.beginPath();
+        ctx.ellipse(-25, -10, 9, 3.8, -0.42, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = brown;
+        ctx.beginPath();
+        ctx.ellipse(25, -11, 15, 7.5, 0.42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 黃色牧場耳標（戴在右耳）
+        ctx.fillStyle = "#e5b84b";
+        ctx.beginPath();
+        ctx.roundRect(19, -15, 9, 7, 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 額頭毛簇
+        ctx.fillStyle = cream;
+        ctx.beginPath();
+        ctx.ellipse(-4, -22, 8, 5, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 頭部輪廓（上寬、鼻吻略長圓潤，像真小牛）
+        ctx.fillStyle = cream;
+        ctx.beginPath();
+        ctx.ellipse(0, -2, 24, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 眼周棕褐色斑塊（增添真實乳牛感）
+        ctx.fillStyle = brown;
+        ctx.beginPath();
+        ctx.ellipse(-11, -5, 8.5, 7, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(11, -5, 8.5, 7, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 眼睛（大而溫潤、有高光）
         if (state.isBlinking) {
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.moveTo(-15, -4);
-          ctx.lineTo(-7, -4);
-          ctx.moveTo(7, -4);
-          ctx.lineTo(15, -4);
+          ctx.moveTo(-15, -5);
+          ctx.lineTo(-7, -5);
+          ctx.moveTo(7, -5);
+          ctx.lineTo(15, -5);
           ctx.stroke();
         } else {
-          ctx.fillStyle = "#3e332a";
+          ctx.fillStyle = "#241b15";
           ctx.beginPath();
-          ctx.arc(-11, -4, 3.8, 0, Math.PI * 2);
-          ctx.arc(11, -4, 3.8, 0, Math.PI * 2);
+          ctx.arc(-11, -5, 4.4, 0, Math.PI * 2);
+          ctx.arc(11, -5, 4.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 眼神高光
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(-12.5, -6.8, 1.7, 0, Math.PI * 2);
+          ctx.arc(9.5, -6.8, 1.7, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // 粉紅鼻吻
-        ctx.fillStyle = "#e8b4a8";
+        // 粉紅鼻吻部（寬潤真實）
+        ctx.fillStyle = "#ebb9ae";
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.ellipse(0, 13, 17, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 14, 17.5, 11.5, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // 表情
+        // 兩個鼻孔
+        ctx.fillStyle = "#6e4741";
+        ctx.beginPath();
+        ctx.ellipse(-6.5, 13, 2.4, 3.3, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(6.5, 13, 2.4, 3.3, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 嘴角微笑或撒嬌線條
+        ctx.strokeStyle = "#6e4741";
+        ctx.lineWidth = 1.7;
         ctx.beginPath();
         if (state.happy >= 50 && state.hunger >= 30 && state.thirst >= 30) {
-          ctx.arc(0, 15, 5.5, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx.arc(0, 17.5, 5.5, 0.12 * Math.PI, 0.88 * Math.PI);
         } else {
-          ctx.arc(0, 21, 5, 1.15 * Math.PI, 1.85 * Math.PI);
+          ctx.arc(0, 22.5, 4.8, 1.15 * Math.PI, 1.85 * Math.PI);
         }
         ctx.stroke();
 
@@ -854,7 +955,6 @@
           state.qualityAccum += getAvgQuality();
           state.qualitySamples += 1;
 
-          // 每日結算薪水
           if (state.timeOfDay >= 1) {
             state.timeOfDay = 0;
             const avgDayQuality = state.qualitySamples > 0 ? state.qualityAccum / state.qualitySamples : getAvgQuality();
@@ -867,7 +967,6 @@
             showToast(`第 ${state.day - 1} 天下班！領到薪水 NZD $${earned} 💰`);
           }
 
-          // 狀態自然下降
           state.hunger = clamp(state.hunger - dt * 1.35, 0, 100);
           state.thirst = clamp(state.thirst - dt * 1.6, 0, 100);
           state.happy = clamp(state.happy - dt * 1.05, 0, 100);
@@ -877,7 +976,6 @@
             state.score += dt * 3;
           }
 
-          // 眨眼
           state.blinkTimer += dt;
           if (state.blinkTimer > 3.1) {
             state.isBlinking = true;
@@ -887,7 +985,6 @@
             }
           }
 
-          // 彈跳物理
           state.bounceVel += 420 * dt;
           state.bounceOffset += state.bounceVel * dt;
           if (state.bounceOffset > 0) {
@@ -895,7 +992,6 @@
             state.bounceVel = 0;
           }
 
-          // 失敗檢查
           if (state.hunger <= 0 || state.thirst <= 0 || state.happy <= 0 || state.clean <= 0) {
             state.running = false;
             ui.overlayTitle.textContent = "今天的工作提早結束了 🥺";
@@ -908,7 +1004,7 @@
         }
 
         drawWatercolorBackground();
-        drawCalf(timestamp / 1000);
+        drawRealisticCuteCalf(timestamp / 1000);
         drawParticles(dt);
 
         requestAnimationFrame(loop);
